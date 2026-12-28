@@ -18,7 +18,8 @@ export function smoothScroll(calm) {
     let before = performance.now();
     id = requestAnimationFrame(function glide(time) {
       if (Math.abs(scrollY - at) > 2) return stop();        // something else moved the page
-      at += (goal - at) * (1 - Math.exp(-(time - before) / 110)); before = time;
+      const passed = Math.max(0, time - before); before = time;   // a frame can be stamped before the wheel event
+      at += (goal - at) * (1 - Math.exp(-passed / 110));
       if (Math.abs(goal - at) < .5) { put(goal); return stop(); }
       put(at);
       id = requestAnimationFrame(glide);
