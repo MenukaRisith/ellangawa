@@ -2,6 +2,8 @@
 
 An interactive website about the *ellangawa*, the chain of village tanks at Palugaswewa, near Kekirawa in Sri Lanka's dry zone. It covers one tradition in one place: how eleven small reservoirs share the same rain.
 
+Live site: <https://menukarisith.github.io/ellangawa/>
+
 ## Run it
 
 The page uses JavaScript modules, so open it through a small web server, not by double-clicking the file. There is nothing to install or build.
@@ -38,6 +40,7 @@ node --test
 | `js/materials.js` | Ground, water, stream and tree building blocks |
 | `js/valley.js`, `js/tank.js` | The two 3D models |
 | `js/stage.js` | Camera, light and drawing |
+| `js/scroll.js` | Smooth wheel scrolling and calm jumps between chapters |
 | `js/main.js` | Links the page to the model |
 | `test/logic.test.js` | Tests for `logic.js` |
 

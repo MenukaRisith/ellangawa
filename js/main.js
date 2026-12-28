@@ -1,5 +1,6 @@
 import { TANKS, KINDS, GUARDS, YEAR } from './data.js';
 import { route, fillAt, harvest, farmer, FAMILIES } from './logic.js';
+import { smoothScroll } from './scroll.js';
 
 const $ = id => document.getElementById(id);
 const all = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -118,32 +119,48 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.class
 /* Which part of the page is on screen decides the camera and the state of the model */
 const mix = (a, b, k) => a + (b - a) * k;
 const rainAt = s => s.id === 'top' ? +poured : Math.max(+poured, +(s.dataset.rain ?? 1));
-const scenes = all('[data-shot]'), chapters = all('#chain a').map(a => [a, document.querySelector(a.getAttribute('href'))]);
-let scene = scenes[0], visible = true;
+const scenes = all('[data-shot]').map(el => ({ el, say: el.matches('.step') && el.querySelector('.say') }));
+const chapters = all('#chain a[href^="#"]').map(link => ({ link, el: document.querySelector(link.hash) }));
+let scene = scenes[0], visible = true, footTop = Infinity, dryShown = -1;
+
+/** Page positions are read once, here, so that scrolling never has to ask for the layout. */
+function measure() {
+  const y = scrollY;
+  for (const s of [...scenes, ...chapters]) {
+    const r = s.el.getBoundingClientRect();
+    s.top = r.top + y; s.bottom = r.bottom + y;
+    if (s.say) s.words = s.top + s.say.offsetTop - s.el.offsetTop + s.say.offsetHeight / 2;
+  }
+  footTop = document.querySelector('.foot').getBoundingClientRect().top + y;
+  arrange();
+}
+
 function arrange() {
-  const middle = innerHeight * .55;
-  scene = scenes.find(s => { const r = s.getBoundingClientRect(); return r.top <= middle && r.bottom > middle; }) ?? scene;
-  visible = document.querySelector('.foot').getBoundingClientRect().top > 0;
-  for (const s of all('.step')) s.classList.toggle('here', s === scene);
-  for (const [a, section] of chapters) {
-    const r = section.getBoundingClientRect(), done = Math.min(1, Math.max(0, (middle - r.top) / r.height));
-    a.style.setProperty('--full', done);
-    if (r.top <= middle && r.bottom > middle) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+  const y = scrollY, middle = y + innerHeight * .55;
+  scene = scenes.find(s => s.top <= middle && s.bottom > middle) ?? scene;
+  visible = footTop > y;
+  for (const s of scenes) if (s.say) {       // words fade with the distance from their resting place
+    const rest = innerWidth < 900 ? .74 : .53, away = calm.matches ? 0 : (s.words - y) / innerHeight - rest;
+    s.say.style.opacity = Math.min(1, Math.max(0, (.72 - Math.abs(away)) / .34)).toFixed(3);
+  }
+  for (const { link, top, bottom } of chapters) {
+    link.style.setProperty('--full', Math.min(1, Math.max(0, (middle - top) / (bottom - top))).toFixed(3));
+    if (top <= middle && bottom > middle) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current');
   }
 
   // Around the line between two scenes the camera is on its way from one to the other
-  const n = scenes.indexOf(scene), box = scene.getBoundingClientRect(), zone = innerHeight * .8;
-  const near = (middle - box.top < box.bottom - middle && n > 0) || n === scenes.length - 1 ? n - 1 : n;
-  const line = scenes[near].getBoundingClientRect().bottom;
-  let k = Math.min(1, Math.max(0, (middle - line) / zone + .5));
+  const n = scenes.indexOf(scene), zone = innerHeight;
+  const near = (middle - scene.top < scene.bottom - middle && n > 0) || n === scenes.length - 1 ? n - 1 : n;
+  let k = Math.min(1, Math.max(0, (middle - scenes[near].bottom) / zone + .5));
   k = k * k * (3 - 2 * k);
-  const first = scenes[near], second = scenes[near + 1];
+  const first = scenes[near].el, second = scenes[near + 1].el;
 
-  const id = scene.closest('section').id, lost = scene.dataset.lost?.split(' ');
+  const id = scene.el.closest('section').id, lost = scene.el.dataset.lost?.split(' ');
   const state = id === 'year' ? season : id === 'share' ? { water: .25, dry: .9, crop: .3 } : { water: .95, dry: 0, crop: .75 };
   const rain = mix(rainAt(first), rainAt(second), k);
   const dry = id === 'top' || id === 'rain' ? 1 - rain : state.dry;
-  document.body.style.setProperty('--dry', `${Math.round(dry * 100)}%`);
+  const step = Math.round(dry * 20) * 5;      // the colour eases between these steps in CSS
+  if (step !== dryShown) document.body.style.setProperty('--dry', `${dryShown = step}%`);
   document.body.dataset.scene = id;
   if (!stage) return;
   stage.aim(first.dataset.shot, second.dataset.shot, k);
@@ -155,7 +172,7 @@ function arrange() {
 }
 
 /* Draw loop: runs only while the model can be seen, and rests when nothing moves */
-let running = false, before = 0;
+let running = false, before = 0, filled = 0;
 function wake() {
   if (running || !visible || document.hidden) return;
   running = true; before = performance.now();
@@ -167,10 +184,9 @@ function frame(at) {
   stage.target.falling = stage.target.rain - stage.now.rain > .02 ? 1 : 0;
   const moving = stage.step(seconds);
   stage.draw();
-  $('filled').textContent = TANKS.filter(t => fillAt(t.id, stage.now.rain) > .97).length;
-  const named = scene.id === 'tanks';
-  labels.forEach((b, i) => {
-    if (!named) return;
+  const full = TANKS.filter(t => fillAt(t.id, stage.now.rain) > .97).length;
+  if (full !== filled) $('filled').textContent = filled = full;
+  if (scene.el.id === 'tanks') labels.forEach((b, i) => {
     const p = stage.locate(TANKS[i].id);
     b.style.transform = `translate(${p.x}px, ${p.y}px)`;
   });
@@ -180,9 +196,11 @@ function frame(at) {
 chooseTank(TANKS.find(t => t.id === 'palugaswewa'));
 chooseSeason(YEAR[2]);
 drawField();
-arrange();
+measure();
+smoothScroll(calm);
 addEventListener('scroll', arrange, { passive: true });
-addEventListener('resize', () => { stage?.resize(); arrange(); });
+addEventListener('resize', () => { stage?.resize(); measure(); });
+new ResizeObserver(measure).observe($('main'));
 document.addEventListener('visibilitychange', wake);
 addEventListener('pointermove', e => {
   if (stage && e.pointerType === 'mouse') Object.assign(stage.pointer, { x: e.clientX / innerWidth * 2 - 1, y: 1 - e.clientY / innerHeight * 2 });
