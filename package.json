@@ -1,0 +1,11 @@
+{
+  "name": "ellangawa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An interactive website about the village tank cascade at Palugaswewa, Sri Lanka",
+  "scripts": {
+    "start": "python -m http.server 8080",
+    "test": "node --test"
+  }
+}

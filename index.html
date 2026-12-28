@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ellangawa: the village tank chain of Palugaswewa</title>
+<meta name="description" content="Explore the ellangawa, the chain of village tanks at Palugaswewa in Sri Lanka's dry zone. Follow one rain through eleven tanks in 3D.">
+<meta property="og:title" content="Ellangawa: one rain, eleven tanks">
+<meta property="og:description" content="Follow one rain through the village tanks of Palugaswewa, Sri Lanka, in 3D.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="share.jpg">
+<meta name="theme-color" content="#e4d4b8">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/yaldevi-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="bar">
+  <a class="brand" href="#top">Ellangawa <span lang="si">එල්ලංගාව</span></a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="chain">Menu</button>
+  <nav id="chain" class="chain" aria-label="Chapters">
+    <a href="#rain">Rain</a>
+    <a href="#tanks">Tanks</a>
+    <a href="#guards">Guards</a>
+    <a href="#year">Year</a>
+    <a href="#share">Drought</a>
+    <a href="#today">Today</a>
+  </nav>
+  <a class="refs" href="sources.html">Sources</a>
+</header>
+
+<canvas id="stage" role="img" aria-label="3D model of the Palugaswewa tank chain. The text on this page describes what it shows."></canvas>
+<div class="veil" aria-hidden="true"></div>
+<div id="labels" aria-hidden="true"></div>
+
+<main id="main" tabindex="-1">
+  <section id="top" class="hero" data-shot="hero">
+    <div class="words">
+      <h1>One rain, eleven&nbsp;tanks</h1>
+      <p class="lead">Near Kekirawa, villages store rain in small reservoirs called tanks. Each tank passes its spare water down to the next. The chain is called an ellangawa.</p>
+      <div class="actions">
+        <button id="pour" class="button" type="button">Let it rain</button>
+        <a class="button quiet" href="#rain">Follow the water</a>
+      </div>
+      <p class="tally"><b><span id="filled">0</span> of 11</b> tanks full</p>
+    </div>
+  </section>
+
+  <section id="rain" class="story" aria-labelledby="rain-title">
+    <div class="step" data-shot="forest" data-rain=".2"><div class="say">
+      <h2 id="rain-title">Forest tanks take the first rain</h2>
+      <p>Koteyaka, Maha Borupan and Kuda Borupan sit up in the forest and water no fields. They hold back soil and leave wild animals a place to drink.</p>
+    </div></div>
+    <div class="step" data-shot="fields" data-rain=".5"><div class="say">
+      <h3>Field tanks fill next</h3>
+      <p>Below the forest, each tank has a long earth bank, the bund, and a sluice to let water out. Yakandagas alone serves sixty farmers.</p>
+    </div></div>
+    <div class="step" data-shot="gather" data-rain=".78"><div class="say">
+      <h3>Used water is caught again</h3>
+      <p>Rice fields drain back into the stream. The tank below stores that water, and other farmers use it a second time. Five tanks lead into Udakadawala.</p>
+    </div></div>
+    <div class="step" data-shot="outlet" data-rain="1"><div class="say">
+      <h3>Horiwila gets what is left</h3>
+      <p>Only after all that does the water reach Horiwila, the big village tank below. The three villages on this chain are home to about 2,300 people.</p>
+    </div></div>
+  </section>
+
+  <section id="tanks" class="explore" data-shot="map" data-rain="1" aria-labelledby="tanks-title">
+    <div class="panel">
+      <h2 id="tanks-title">Pick a tank and trace its water</h2>
+      <div id="tank-list" class="tank-list" role="group" aria-label="Tanks, from the highest to the lowest"></div>
+      <div id="tank-facts" class="facts" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="guards" class="explore" data-shot="tank" aria-labelledby="guards-title">
+    <div class="panel">
+      <h2 id="guards-title">Take away a guard and watch the tank</h2>
+      <p>A tank is more than a bank of earth. The land around it is shaped to keep the water clean and cool. Switch a part off to see what it was doing.</p>
+      <div class="switches" id="switches">
+        <button type="button" aria-pressed="true" data-guard="trees"><b>Tree belt</b><span>gasgommana</span></button>
+        <button type="button" aria-pressed="true" data-guard="reeds"><b>Water meadow</b><span>perahana</span></button>
+        <button type="button" aria-pressed="true" data-guard="ridge"><b>Ridge and pit</b><span>iswetiya, godawala</span></button>
+        <button type="button" aria-pressed="true" data-guard="interceptor"><b>Wet strip</b><span>kattakaduwa</span></button>
+      </div>
+      <p id="guard-note" class="note" aria-live="polite">All four guards are in place. The water is clear and the rice is healthy.</p>
+    </div>
+  </section>
+
+  <section id="year" class="explore" data-shot="season" aria-labelledby="year-title">
+    <div class="panel">
+      <h2 id="year-title">The village year follows the water</h2>
+      <div id="seasons" class="seasons" role="group" aria-label="Parts of the year"></div>
+      <div id="season-text" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="share" class="solid" data-shot="season" aria-labelledby="share-title">
+    <div class="wrap">
+      <div class="ask">
+      <div class="intro">
+        <h2 id="share-title">In a dry year, the wet fields are shared out</h2>
+        <p>When the tank is low, water only reaches the rows nearest the bund. The farmers can hold a meeting and agree on <em>bethma</em>: for that season, the wet rows are divided among everyone.</p>
+      </div>
+      <div class="field-tools">
+        <label for="wet">Rows the water can reach: <output id="wet-out" for="wet">3</output> of 8</label>
+        <input id="wet" type="range" min="1" max="8" value="3">
+        <div class="choice" role="group" aria-label="How the field is farmed">
+          <button type="button" aria-pressed="true" data-share="no">Keep our own rows</button>
+          <button type="button" aria-pressed="false" data-share="yes">Share the wet rows</button>
+        </div>
+        <p id="share-note" class="note" aria-live="polite"></p>
+      </div>
+      <p class="caveat">This is a simple model with eight equal families. Real shares differed between villages, and often followed how much land each family owned. A study of the village of Pul Eliya found that bethma could also cause arguments.</p>
+      </div>
+      <div class="result">
+      <div class="field" aria-hidden="true"><div class="bund">Tank bund</div><div id="plots" class="plots"></div></div>
+      <ol id="families" class="families" aria-label="Plots each family can grow"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="today" class="story" aria-labelledby="today-title">
+    <div class="step" data-shot="ridge" data-lost="ridge reeds"><div class="say">
+      <h2 id="today-title">What the chain is losing: depth</h2>
+      <p>Farming on the slopes above the tanks has loosened the soil. Meadows and ridges are neglected, so it washes in. The bed of the Palugaswewa tank is heavily silted.</p>
+    </div></div>
+    <div class="step" data-shot="interceptor" data-lost="ridge reeds interceptor"><div class="say">
+      <h3>Then its filter</h3>
+      <p>In many places the wet strip below the bund has been taken over for farming. Salt and iron can then reach the rice.</p>
+    </div></div>
+    <div class="step" data-shot="trees" data-lost="ridge reeds interceptor trees"><div class="say">
+      <h3>Then its shade, and its teachers</h3>
+      <p>The tree belts are neglected too. Parents taught children by working beside them, and the 2017 heritage proposal found no organised way of passing that knowledge on.</p>
+    </div></div>
+    <div class="step" data-shot="tank" data-lost=""><div class="say">
+      <h3>It can still be repaired</h3>
+      <p>The tanks still work. In April 2018, in Rome, the FAO of the United Nations gave Sri Lanka its award for a Globally Important Agricultural Heritage System. Palugaswewa is the chosen site.</p>
+      <a class="button" href="sources.html">Check the sources</a>
+    </div></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <h2>Water leaves one tank and becomes the next one’s</h2>
+    <ol id="profile" class="profile" aria-label="The longest line in the chain, from the forest to Horiwila">
+      <li style="--i:0"><svg viewBox="0 0 200 70" preserveAspectRatio="none" aria-hidden="true"><path class="w" d="M34 24H171C160 52 132 58 104 58 70 58 54 46 34 24Z"/><path class="g" d="M0 20C24 20 30 20 42 32 62 54 78 58 104 58 140 58 160 50 170 16H182L200 34"/></svg><b>Koteyaka</b><span>Forest tank</span></li>
+      <li style="--i:1"><svg viewBox="0 0 200 70" preserveAspectRatio="none" aria-hidden="true"><path class="w" d="M34 24H171C160 52 132 58 104 58 70 58 54 46 34 24Z"/><path class="g" d="M0 20C24 20 30 20 42 32 62 54 78 58 104 58 140 58 160 50 170 16H182L200 34"/></svg><b>Thimbirigas</b><span>Field tank</span></li>
+      <li style="--i:2"><svg viewBox="0 0 200 70" preserveAspectRatio="none" aria-hidden="true"><path class="w" d="M34 24H171C160 52 132 58 104 58 70 58 54 46 34 24Z"/><path class="g" d="M0 20C24 20 30 20 42 32 62 54 78 58 104 58 140 58 160 50 170 16H182L200 34"/></svg><b>Palugaswewa</b><span>Village tank</span></li>
+      <li style="--i:3"><svg viewBox="0 0 200 70" preserveAspectRatio="none" aria-hidden="true"><path class="w" d="M34 24H171C160 52 132 58 104 58 70 58 54 46 34 24Z"/><path class="g" d="M0 20C24 20 30 20 42 32 62 54 78 58 104 58 140 58 160 50 170 16H182L200 34"/></svg><b>Udakadawala</b><span>Village tank</span></li>
+      <li style="--i:4"><svg viewBox="0 0 200 70" preserveAspectRatio="none" aria-hidden="true"><path class="w" d="M34 24H171C160 52 132 58 104 58 70 58 54 46 34 24Z"/><path class="g" d="M0 20C24 20 30 20 42 32 62 54 78 58 104 58 140 58 160 50 170 16H182L200 34"/></svg><b>Horiwila</b><span>Village tank</span></li>
+    </ol>
+    <div class="links">
+      <div class="about"><p class="mark">Ellangawa <span lang="si">එල්ලංගාව</span></p>
+        <p>Ella means hanging. Gawa means next to one another. Together they name a line of tanks that depend on each other.</p></div>
+      <nav aria-label="Chapters, again"><h3>Chapters</h3>
+        <ul><li><a href="#rain">Follow the rain</a></li><li><a href="#tanks">Trace a tank</a></li><li><a href="#guards">Test the guards</a></li><li><a href="#year">See the year</a></li><li><a href="#share">Share a dry field</a></li><li><a href="#today">Look at today</a></li></ul></nav>
+      <div><h3>Behind the page</h3>
+        <ul><li><a href="sources.html">Sources and credits</a></li><li><a href="sources.html#model">How true the 3D model is</a></li><li><a href="sources.html#words">Words used here</a></li></ul></div>
+    </div>
+    <p class="last"><span>A student project about the tank villages near Kekirawa, Anuradhapura District. December 2026.</span> <a href="#top">Back to the top</a></p>
+  </div>
+</footer>
+</body>
+</html>
